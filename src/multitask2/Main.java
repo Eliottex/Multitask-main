@@ -1,19 +1,18 @@
 package multitask2;
 
-import java.util.function.Function;
+import java.util.List;
 
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
+
 import multitask2.controller.Controller;
-import multitask2.model.Game;
-import multitask2.model.Model;
-import multitask2.model.games.Balance;
 import multitask2.model.games.Avoid;
+import multitask2.model.games.Balance;
+import multitask2.playstore.MiniGame;
+import multitask2.scene.Play;
 import multitask2.view.GeneralView;
-import multitask2.view.Viewers;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
-import multitask2.view.games.GameView;
 
 /**
  * Point d'entrée de l'application de mini-jeux multitâches.
@@ -53,18 +52,12 @@ public final class Main {
    * @param context contexte graphique fourni par la bibliothèque Zen
    */
   private static void game(ApplicationContext context) {
-    var model = new Model();
-    var viewers = new Viewers();
-    addGame(model, viewers, new Balance(), 0, BalanceView::new);
-    addGame(model, viewers, new Avoid(), 5, AvoidView::new);
-
-    var view = new GeneralView(context, viewers);
-    var controller = new Controller(model, view, context);
-
+    var view = new GeneralView(context);
+    var controller= new Controller(new Play(playstore()),view,context);
     try {
-      controller.run();
+    	controller.run();
     } finally {
-      context.dispose();
+    	context.dispose();
     }
   }
 
@@ -81,9 +74,14 @@ public final class Main {
    * @param factory fonction construisant une vue à partir de l'instance du
    *                mini-jeu
    */
-  private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
-      Function<G, GameView> factory) {
-    model.addGame(game, time);
-    viewers.addGame(game, factory.apply(game));
+  
+  private static List<MiniGame> playstore(){
+	  return List.of(
+			  MiniGame.of(Balance::new, BalanceView::new,0),
+			  MiniGame.of(Avoid::new,  AvoidView::new, 5));
   }
 }
+
+
+
+

@@ -6,6 +6,8 @@ import com.github.forax.zen.KeyboardEvent.Action;
 
 import multitask2.model.Model;
 import multitask2.view.View;
+import multitask2.scene.Scene; 
+import multitask2.scene.Quit; 
 
 /**
  * Contrôleur principal : collecte les événements clavier, met à jour le modèle
@@ -21,8 +23,9 @@ public final class Controller {
    */
   private static final double MAX_DT = 0.05;
 
-  /** Modèle contenant l'état des mini-jeux. */
-  private final Model model;
+//  /** Modèle contenant l'état des mini-jeux. */
+//  private final Model model;
+  private Scene scene;
   /** Vue chargée d'afficher l'état courant du modèle. */
   private final View view;
   /** État des touches maintenues et nouvellement pressées. */
@@ -40,8 +43,8 @@ public final class Controller {
    * @param view    vue à redessiner à chaque image
    * @param context contexte dans lequel les événements clavier sont récupérés
    */
-  public Controller(Model model, View view, ApplicationContext context) {
-    this.model = model;
+  public Controller(Scene scene, View view, ApplicationContext context) {
+    this.scene = scene;
     this.view = view;
     this.context = context;
     input = new Input();
@@ -70,9 +73,10 @@ public final class Controller {
       lastTime = now;
 
       pollInput();
-      running = model.update(dt, input);
+      scene = scene.update(dt, input);
+      running = !(scene instanceof Quit);
       input.nextFrame();
-      view.render(model);
+      view.render(scene);
 
       sleepUntilNextFrame(now);
     }

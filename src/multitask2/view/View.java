@@ -1,6 +1,6 @@
 package multitask2.view;
 
-import multitask2.model.Model;
+import multitask2.scene.Scene;
 
 /** Interface de la vue générale chargée de représenter visuellement le modèle de la partie. */
 public interface View {
@@ -10,5 +10,5 @@ public interface View {
    *
    * @param model modèle dont l'état doit être affiché
    */
-  void render(Model model);
+  void render(Scene scene);
 }

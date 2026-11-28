@@ -1,16 +1,20 @@
 package multitask2.view;
 
-import com.github.forax.zen.ApplicationContext;
-
-import multitask2.model.Model;
-import multitask2.model.Slot;
-
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.Objects;
+
+import com.github.forax.zen.ApplicationContext;
+
+import multitask2.model.Model;
+import multitask2.model.Slot;
+import multitask2.scene.GameOver;
+import multitask2.scene.Play;
+import multitask2.scene.Quit;
+import multitask2.scene.Scene;
 
 /**
  * Vue générale de la partie : dessine l'arrière-plan, le temps écoulé et une
@@ -32,8 +36,7 @@ public final class GeneralView implements View {
    * images.
    */
   private final ApplicationContext context;
-  /** Registre des vues spécialisées des mini-jeux. */
-  private final Viewers viewers;
+
   /** Largeur de l'écran relevée à la construction, en pixels. */
   private final int width;
   /** Hauteur de l'écran relevée à la construction, en pixels. */
@@ -47,9 +50,8 @@ public final class GeneralView implements View {
    * @throws NullPointerException si {@code context} ou {@code viewers} est
    *                              {@code null}
    */
-  public GeneralView(ApplicationContext context, Viewers viewers) {
+  public GeneralView(ApplicationContext context) {
     this.context = Objects.requireNonNull(context);
-    this.viewers = Objects.requireNonNull(viewers);
     var screen = context.getScreenInfo();
     width = screen.width();
     height = screen.height();
@@ -63,9 +65,17 @@ public final class GeneralView implements View {
    * @param model modèle contenant le temps de partie et les mini-jeux à afficher
    * @throws NullPointerException si {@code model} est {@code null}
    */
-  public void render(Model model) {
-    Objects.requireNonNull(model);
-    context.renderFrame(graphics -> draw(graphics, model));
+  public void render(Scene scene) {
+    Objects.requireNonNull(scene);
+    context.renderFrame(graphics -> {
+    	graphics.setColor(BACKGROUND);
+    	graphics.fillRect(0, 0, width, height);
+    	switch (scene) {
+	    	case Play p -> drawPlay(graphics,p);
+	    	case GameOver g -> drawGameOver(graphics,g);
+	    	case Quit q -> {}
+    	}
+    });
   }
 
   /**
@@ -76,12 +86,11 @@ public final class GeneralView implements View {
    * @param graphics surface graphique de l'image en cours
    * @param model    modèle contenant l'état à dessiner
    */
-  private void draw(Graphics2D graphics, Model model) {
+  private void drawPlay(Graphics2D graphics, Play play) {
     graphics.setColor(BACKGROUND);
-    graphics.fillRect(0, 0, width, height);
-    drawScore(graphics, model);
+    drawScore(graphics, play.model());
 
-    var slots = model.slots();
+    var slots = play.model().slots();
     var n = slots.size();
     if (n > 0) {
       var cols = (int) Math.ceil(Math.sqrt(n));
@@ -97,7 +106,7 @@ public final class GeneralView implements View {
         var x = PADDING + MARGIN + col * cellWidth;
         var y = HUD_HEIGHT + MARGIN + row * cellHeight;
         var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
-        drawSlot(graphics, slots.get(i), model, bounds);
+        drawSlot(graphics, slots.get(i), play, bounds);
       }
     }
   }
@@ -126,12 +135,12 @@ public final class GeneralView implements View {
    * @param model    modèle utilisé pour calculer le compte à rebours
    * @param bounds   rectangle de la cellule à dessiner
    */
-  private void drawSlot(Graphics2D graphics, Slot slot, Model model, Rectangle bounds) {
+  private void drawSlot(Graphics2D graphics, Slot slot, Play play, Rectangle bounds) {
     graphics.setColor(new Color(40, 42, 54));
     graphics.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
 
     if (!slot.active()) {
-      var remaining = Math.max(0, slot.activationTime() - model.time());
+      var remaining = Math.max(0, slot.activationTime() - play.model().time());
       graphics.setColor(Color.GRAY);
       graphics.setFont(graphics.getFont().deriveFont(Font.PLAIN, 14f));
       centerText(graphics, "Dans " + remaining + " s...", bounds);
@@ -143,7 +152,7 @@ public final class GeneralView implements View {
     graphics.drawRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
 
     var inner = new Rectangle(bounds.x + 10, bounds.y + 26, bounds.width - 20, bounds.height - 52);
-    viewers.view(slot.game()).render(graphics, inner);
+    play.viewers().view(slot.game()).render(graphics, inner);
   }
 
   /**
@@ -154,10 +163,19 @@ public final class GeneralView implements View {
    * @param text     texte à afficher
    * @param bounds   rectangle dans lequel centrer le texte
    */
-  private static void centerText(Graphics2D graphics, String text, Rectangle bounds) {
+   private static void centerText(Graphics2D graphics, String text, Rectangle bounds) {
     var fm = graphics.getFontMetrics();
     var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
     var y = bounds.y + bounds.height / 2;
     graphics.drawString(text, x, y);
   }
-}
+
+private void drawGameOver(Graphics2D graphics, GameOver over) {
+	  graphics.setColor(Color.WHITE);  
+	  graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 32f));
+	  centerText(graphics, "Perdu :( Score : "+ over.score() + " s", new Rectangle(0,0,width,height));
+	  graphics.setFont(graphics.getFont().deriveFont(Font.PLAIN,20f));
+	  centerText(graphics, "Espace : rejouer    Echap : quitter", new Rectangle(0,80,width,height));
+  }
+}  
+  
