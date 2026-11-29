@@ -8,11 +8,14 @@ import com.github.forax.zen.ApplicationContext;
 import multitask2.controller.Controller;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
+import multitask2.model.games.Jump;
 import multitask2.playstore.MiniGame;
 import multitask2.scene.StartMenu;
 import multitask2.view.GeneralView;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
+import multitask2.view.games.JumpView;
+
 
 /**
  * Point d'entrée de l'application de mini-jeux multitâches.
@@ -78,7 +81,9 @@ public final class Main {
   private static List<MiniGame> playstore(){
 	  return List.of(
 			  MiniGame.of(Balance::new, BalanceView::new,0),
-			  MiniGame.of(Avoid::new,  AvoidView::new, 5));
+			  MiniGame.of(Avoid::new,  AvoidView::new, 5),
+			  MiniGame.of(Jump::new, JumpView::new, 10));
+	  		 
   }
 }
 

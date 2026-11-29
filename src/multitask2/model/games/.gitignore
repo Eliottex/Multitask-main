@@ -1,3 +1,6 @@
 /Avoid$Missile.class
 /Avoid.class
 /Balance.class
+/Avoid$Direction.class
+/Jump.class
+/Jump$Hole.class
