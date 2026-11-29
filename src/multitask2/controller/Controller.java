@@ -74,6 +74,7 @@ public final class Controller {
       lastTime = now;
 
       pollInput();
+      view.handleInput(input);
       scene = scene.update(dt, input);
       running = !(scene instanceof Quit);
       input.nextFrame();

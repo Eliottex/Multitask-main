@@ -1,4 +1,5 @@
 package multitask2.view;
+import multitask2.controller.Input;
 import multitask2.model.Game;
 import multitask2.scene.StartMenuButtons;
 import java.awt.BasicStroke;
@@ -15,6 +16,7 @@ import multitask2.model.Slot;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
 import multitask2.model.games.Collect;
+import multitask2.model.games.Jump;
 import multitask2.scene.GameOver;
 import multitask2.scene.Play;
 import multitask2.scene.Quit;
@@ -46,7 +48,9 @@ public final class GeneralView implements View {
   private final int width;
   /** Hauteur de l'écran relevée à la construction, en pixels. */
   private final int height;
-
+  /** booléen représentant si l'aide pour les controles est active ou non. */
+  private boolean showControls = false;
+  
   /**
    * Crée la vue et mémorise les dimensions de l'écran courant.
    *
@@ -143,7 +147,7 @@ public final class GeneralView implements View {
   private void drawPlay(Graphics2D graphics, Play play) {
     graphics.setColor(BACKGROUND);
     drawScore(graphics, play.model());
-
+    drawControlsButton(graphics);
     var slots = play.model().slots();
     var time = play.model().time();
 
@@ -198,6 +202,92 @@ public final class GeneralView implements View {
     graphics.drawString(text, PADDING + MARGIN, 30 + MARGIN);
   }
   
+  /** renvoie le rectangle représentant le bouton d'aide. */
+  private Rectangle controlsButtonBounds() {
+    return new Rectangle(width - 220, 82, 130, 35);
+  }
+  
+  /**
+   * Dessine le bouton d'aide.
+   *
+   * @param graphics surface graphique de l'image en cours
+   */
+  private void drawControlsButton(Graphics2D graphics) {
+    var button = controlsButtonBounds();
+
+    graphics.setColor(Color.WHITE);
+    graphics.fillRoundRect(
+        button.x, button.y, button.width, button.height, 10, 10
+    );
+
+    graphics.setColor(Color.BLACK);
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 14f));
+    centerText(graphics, "CONTROLS", button);
+  }
+  
+  /**
+   * Vérifie si le bouton d'aide est cliqué.
+   */
+  @Override
+  public void handleInput(Input input) {
+      if (input.isMouseClickedIn(controlsButtonBounds())) {
+          showControls = !showControls;
+      }
+  }
+  
+  /**
+   * Dessine une touche sous forme de lettre dans un carré.
+   *
+   * @param graphics surface graphique de l'image en cours
+   * @param key String contenant la touche à dessiner
+   * @param x abscisse du carré
+   * @param y ordonnée du carré
+   */
+  private void drawKey(Graphics2D graphics, String key, int x, int y) {
+  	int width = key.length() > 1 ? 55 : 30;
+    var button = new Rectangle(x, y, width, 30);
+
+    graphics.setColor(Color.WHITE);
+    graphics.fillRoundRect(button.x, button.y, button.width, button.height, 5, 5);
+
+    graphics.setColor(Color.BLACK);
+    graphics.setStroke(new BasicStroke(1));
+    graphics.drawRoundRect(button.x, button.y, button.width, button.height, 5, 5);
+
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 14f));
+    centerText(graphics, key, button);
+  }
+  
+  /**
+   * Dessine les touches d'un mini-jeu sous forme de lettres dans des carrés.
+   *
+   * @param graphics surface graphique de l'image en cours
+   * @param game le mini-jeu
+   * @param bounds rectangle encadrant le mini-jeu
+   */
+  private void drawGameControls(Graphics2D graphics, Game game, Rectangle bounds) {
+    switch (game) {
+      case Collect c -> {
+        drawKey(graphics, "Z", bounds.x + 10, bounds.y + 5);
+        drawKey(graphics, "Q", bounds.x + 10, bounds.y + 40);
+        drawKey(graphics, "S", bounds.x + 45, bounds.y + 40);
+        drawKey(graphics, "D", bounds.x + 80, bounds.y + 40);
+      }
+      case Avoid a -> {
+        drawKey(graphics, "←", bounds.x + 10, bounds.y + 5);
+        drawKey(graphics, "→", bounds.x + 10, bounds.y + 40);
+      }
+      case Balance b -> {
+        drawKey(graphics, "↑", bounds.x + 10, bounds.y + 5);
+        drawKey(graphics, "↓", bounds.x + 10, bounds.y + 40);
+      }
+      case Jump j -> {
+        drawKey(graphics, "SHIFT", bounds.x + 10, bounds.y + 5);
+      }
+      default -> {}
+    }
+}
+  
   /**
    * Renvoie la couleur de fond du slot en fonction du jeu
    *
@@ -240,6 +330,9 @@ public final class GeneralView implements View {
 
     var inner = new Rectangle(bounds.x + 10, bounds.y + 26, bounds.width - 20, bounds.height - 52);
     play.viewers().view(slot.game()).render(graphics, inner);
+    if (showControls) {
+      drawGameControls(graphics, slot.game(), bounds);
+    }
   }
 
   /**
