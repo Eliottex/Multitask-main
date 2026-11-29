@@ -1,5 +1,5 @@
 package multitask2.view;
-
+import multitask2.model.Game;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -11,10 +11,13 @@ import com.github.forax.zen.ApplicationContext;
 
 import multitask2.model.Model;
 import multitask2.model.Slot;
+import multitask2.model.games.Avoid;
+import multitask2.model.games.Balance;
 import multitask2.scene.GameOver;
 import multitask2.scene.Play;
 import multitask2.scene.Quit;
 import multitask2.scene.Scene;
+import multitask2.scene.StartMenu;
 
 /**
  * Vue générale de la partie : dessine l'arrière-plan, le temps écoulé et une
@@ -71,6 +74,7 @@ public final class GeneralView implements View {
     	graphics.setColor(BACKGROUND);
     	graphics.fillRect(0, 0, width, height);
     	switch (scene) {
+    		case StartMenu s -> drawStart(graphics,s);
 	    	case Play p -> drawPlay(graphics,p);
 	    	case GameOver g -> drawGameOver(graphics,g);
 	    	case Quit q -> {}
@@ -78,6 +82,19 @@ public final class GeneralView implements View {
     });
   }
 
+  /**
+   * Dessine le menu d'accueil.
+   *
+   * @param graphics surface graphique de l'image en cours
+   * @param s    StartMenu contenant l'état à dessiner
+   */
+  private void drawStart(Graphics2D graphics, StartMenu startmenu) {
+	  graphics.setColor(Color.WHITE);  
+	  graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 32f));
+	  centerText(graphics, "appuyer sur p pour jouer : ", new Rectangle(0,0,width,height));
+  }
+
+  
   /**
    * Dessine le fond, l'affichage du temps puis la grille des mini-jeux. Les
    * cellules sont réparties sur un nombre de colonnes et de lignes visant une
@@ -124,7 +141,20 @@ public final class GeneralView implements View {
     String text = String.format("Temps : " + model.time() + " s");
     graphics.drawString(text, PADDING + MARGIN, 30 + MARGIN);
   }
-
+  
+  /**
+   * Renvoie la couleur de fond du slot en fonction du jeu
+   *
+   * @param game instance de l'interface Game
+   */
+  private Color gameBackground(Game game) {
+	    return switch (game) {
+	        case Balance b -> new Color(254, 188, 188);
+	        case Avoid a -> new Color(208, 213, 254);
+	        default -> new Color(40, 42, 54);
+	    };
+	}
+  
   /**
    * Dessine la cellule d'un mini-jeu. Un jeu inactif affiche un compte à rebours
    * ; un jeu actif affiche un contour puis délègue son contenu à la vue
@@ -136,7 +166,7 @@ public final class GeneralView implements View {
    * @param bounds   rectangle de la cellule à dessiner
    */
   private void drawSlot(Graphics2D graphics, Slot slot, Play play, Rectangle bounds) {
-    graphics.setColor(new Color(40, 42, 54));
+    graphics.setColor(gameBackground(slot.game()));
     graphics.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
 
     if (!slot.active()) {

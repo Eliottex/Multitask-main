@@ -45,23 +45,51 @@ public final class AvoidView implements GameView {
 
     var scaleX = area.width / Avoid.WIDTH;
     var scaleY = area.height / (2 * Avoid.ROWS);
+    var middleX = (int) area.x + area.width/2;
     IntUnaryOperator rowToY = row -> area.y + (int) ((2 * Avoid.ROWS - 2 * row - 1) * scaleY);
-
-    graphics.setColor(new Color(120, 120, 140));
-    graphics.fillRect(area.x + area.width - 8, area.y, 8, area.height);
+    
+    graphics.setColor(new Color(0, 0, 0));
+    graphics.fillRect(middleX - 7, area.y, 14, area.height);
+    
+    graphics.setColor(new Color(208, 213, 254));
+    graphics.fillRect(middleX - 4, area.y+3, 8, area.height-6);
 
     var platformCenterY = rowToY.applyAsInt(avoider.row());
     var platformHalf = (int) scaleY;
     var platformWidth = 14;
-    graphics.setColor(new Color(90, 200, 220));
-    graphics.fillRect(area.x + area.width - platformWidth, platformCenterY - platformHalf, platformWidth,
+    graphics.setColor(new Color(4, 63, 159));
+    graphics.fillRect(middleX - platformWidth/2, platformCenterY - platformHalf, platformWidth,
         platformHalf * 2);
 
-    graphics.setColor(new Color(230, 90, 90));
+    var missileXHalf = (int) Avoid.WIDTH/2;
+    var missileYHalf = (int) scaleY/2; 
+    graphics.setColor(new Color(0, 0, 0));
     for (Avoid.Missile m : avoider.missiles()) {
       int mx = area.x + (int) (m.x() * scaleX);
       int my = rowToY.applyAsInt(m.row());
-      graphics.fillOval(mx - 5, my - 3, 10, 6);
+      int[] xPoints;
+
+      if (m.direction() == Avoid.Direction.RIGHT) {
+        xPoints = new int[] {
+            mx - 5 - missileXHalf,
+            mx - 5,
+            mx - 5 - missileXHalf
+        };
+      } else {
+        xPoints = new int[] {
+            mx + 5 + missileXHalf,
+            mx + 5,
+            mx + 5 + missileXHalf
+        };
+      }
+
+      int[] yPoints = {
+          my - 3 - missileYHalf,
+          my - 3,
+          my - 3 + missileYHalf
+      };
+
+      graphics.fillPolygon(xPoints, yPoints, 3);
     }
   }
 }

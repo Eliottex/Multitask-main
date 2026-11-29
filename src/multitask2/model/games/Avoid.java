@@ -24,32 +24,49 @@ public final class Avoid implements Game {
 
   /** Abscisse du bord droit de l'aire de jeu dans les coordonnées du modèle. */
   public static final double WIDTH = 100;
+  /** Abscisse du milieu de l'aire de jeu dans les coordonnées du modèle. */
+  public static final double MIDDLE = 50;
   /** Nombre de rangées disponibles pour le joueur et les missiles. */
   public static final int ROWS = 5;
 
   /** Vitesse de déplacement initiale d'un missile, en unités par seconde. */
-  private static final double BASE_MISSILE_SPEED = 32;
+  private static final double BASE_MISSILE_SPEED = 1.2;
   /** Intervalle initial entre deux apparitions de missiles, en secondes. */
-  private static final double BASE_SPAWN_INTERVAL = 1.5;
+  private static final double BASE_SPAWN_INTERVAL = 2.8 ;
 
+  /**
+   * Direction permettant de savoir si le missile vient de la gauche ou de la droite.   */
+  public enum Direction {
+  	LEFT(-1),
+  	RIGHT(1);
+	
+		private final int value;
+	
+		Direction(int value) {
+		  this.value = value;
+		}
+  }
+  
   /**
    * Missile se déplaçant horizontalement sur une rangée fixe.
    *
    * @param x   position horizontale du missile dans les coordonnées du modèle
    * @param row indice de la rangée occupée par le missile
+   * @param direction direction du missile
    */
-  public record Missile(double x, int row) {
-
-    /**
+  public record Missile(double x, int row, Direction direction) {
+  	/**
      * Crée un missile déplacé horizontalement, en conservant sa rangée.
      *
      * @param dx déplacement horizontal à ajouter à la position courante
      * @return nouvelle valeur immuable représentant le missile déplacé
      */
-    private Missile moveRight(double dx) {
-      return new Missile(x + dx, row);
+    private Missile move(double dx) {
+        return new Missile(x + dx * direction.value, row, direction);
     }
-  }
+}
+
+    
 
   /** Rangée actuellement occupée par le joueur. */
   private int row;
@@ -121,7 +138,9 @@ public final class Avoid implements Game {
     var spawnInterval = Math.max(0.45, BASE_SPAWN_INTERVAL - difficulty * 0.15);
     spawnTimer -= dt;
     if (spawnTimer < 0) {
-      missiles.add(new Missile(0.0, random.nextInt(ROWS)));
+    	var direction = random.nextBoolean() ? Direction.LEFT : Direction.RIGHT;
+    	var x = direction == Direction.LEFT ? WIDTH : 0;
+    	missiles.add(new Missile(x, random.nextInt(ROWS), direction));
       spawnTimer = spawnInterval;
     }
   }
@@ -135,7 +154,7 @@ public final class Avoid implements Game {
    */
   private void moveMissiles(double dt, double difficulty) {
     var missileSpeed = BASE_MISSILE_SPEED + difficulty * 10;
-    missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
+    missiles.replaceAll(m -> m.move(dt * missileSpeed));
   }
 
   /**
@@ -146,12 +165,16 @@ public final class Avoid implements Game {
    * @return {@code false} si un missile a atteint le joueur ; {@code true} sinon
    */
   private boolean checkBorder() {
-    if (missiles.stream().anyMatch(m -> m.x >= WIDTH && m.row == row)) {
-      return false;
-    }
-    missiles.removeIf(m -> m.x >= WIDTH);
-    return true;
-  }
+  	if (missiles.stream().anyMatch(m ->
+	    m.row == row &&
+	    ((m.direction == Direction.RIGHT && m.x >= MIDDLE) || (m.direction == Direction.LEFT && m.x <= MIDDLE)))) {
+	    return false;
+  	}
+	
+	missiles.removeIf(m ->
+	    (m.direction == Direction.RIGHT && m.x >= MIDDLE) || (m.direction == Direction.LEFT && m.x <= MIDDLE));
+	return true;
+	}
 
   /**
    * Retourne la rangée actuellement occupée par le joueur.

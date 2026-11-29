@@ -9,7 +9,7 @@ import multitask2.controller.Controller;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
 import multitask2.playstore.MiniGame;
-import multitask2.scene.Play;
+import multitask2.scene.StartMenu;
 import multitask2.view.GeneralView;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
@@ -53,7 +53,7 @@ public final class Main {
    */
   private static void game(ApplicationContext context) {
     var view = new GeneralView(context);
-    var controller= new Controller(new Play(playstore()),view,context);
+    var controller = new Controller(new StartMenu(playstore()), view, context);
     try {
     	controller.run();
     } finally {
