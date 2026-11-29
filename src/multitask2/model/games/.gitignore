@@ -4,3 +4,8 @@
 /Avoid$Direction.class
 /Jump.class
 /Jump$Hole.class
+/Collect$Zone.class
+/Collect.class
+/Fly.class
+/Fly$Column.class
+/Fly$Direction.class

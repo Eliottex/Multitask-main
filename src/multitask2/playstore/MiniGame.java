@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import multitask2.model.Game;
 import multitask2.view.games.GameView;
 
-public record MiniGame(Supplier <Created> factory, int activationTime) {
+public record MiniGame(Supplier <GameAndView> factory, int activationTime) {
 
 	public MiniGame{
 		Objects.requireNonNull(factory);
@@ -20,7 +20,7 @@ public record MiniGame(Supplier <Created> factory, int activationTime) {
 		Objects.requireNonNull(view);
 		return new MiniGame(()-> { 
 			var g= game.get();
-			return new Created(g, view.apply(g));
+			return new GameAndView(g, view.apply(g));
 		}, activationTime);
 	}
 	

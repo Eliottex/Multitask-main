@@ -5,9 +5,9 @@ import multitask2.model.Game;
 import multitask2.view.games.GameView;
 
 
-public record Created(Game game, GameView view) {
+public record GameAndView(Game game, GameView view) {
 
-	public Created {
+	public GameAndView {
 		Objects.requireNonNull(game);
 		Objects.requireNonNull(view);
 	}

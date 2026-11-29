@@ -29,7 +29,7 @@ public final class Jump implements Game {
 				throw new IllegalArgumentException("width <= 0");
 			}
 		}
-		private Hole moveLeft(double dx) {
+		private Hole move(double dx) {
 			return new Hole(x -dx, width);
 		}
 		
@@ -82,7 +82,7 @@ public final class Jump implements Game {
 	//fait anavancer le monde 
 	private void scroll(double dt, double difficulty) {
 		var dx = speed(difficulty) * dt;
-		holes.replaceAll(h-> h.moveLeft(dx));
+		holes.replaceAll(h-> h.move(dx));
 		holes.removeIf(h-> h.x + h.width< 0);
 	}
 	
