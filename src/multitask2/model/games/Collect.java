@@ -146,13 +146,7 @@ public final class Collect implements Game {
 		var halfSize = SIZE / 2;
 		x = Math.max(halfSize, Math.min(WIDTH - halfSize, x));
 		y = Math.max(halfSize, Math.min(HEIGHT - halfSize, y));
-		IO.println(
-			    "Z=" + input.isKeyDown(Key.Z) +
-		" Q=" + input.isKeyDown(Key.Q) +
-		" S=" + input.isKeyDown(Key.S) +
-		" D=" + input.isKeyDown(Key.D) + x + y
-		);
-	}
+			}
 
   /**
    * Fais apparaitre une zone
