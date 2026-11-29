@@ -14,6 +14,7 @@ import multitask2.model.Model;
 import multitask2.model.Slot;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
+import multitask2.model.games.Collect;
 import multitask2.scene.GameOver;
 import multitask2.scene.Play;
 import multitask2.scene.Quit;
@@ -144,25 +145,44 @@ public final class GeneralView implements View {
     drawScore(graphics, play.model());
 
     var slots = play.model().slots();
-    var n = slots.size();
-    if (n > 0) {
-      var cols = (int) Math.ceil(Math.sqrt(n));
-      var rows = (int) Math.ceil((double) n / cols);
-      var areaWidth = width - 2 * MARGIN - PADDING;
-      var areaHeight = height - HUD_HEIGHT - 2 * MARGIN - PADDING;
-      var cellWidth = areaWidth / cols;
-      var cellHeight = areaHeight / rows;
+    var time = play.model().time();
 
-      for (var i = 0; i < n; i++) {
+    // On ne conserve que les jeux dont l'heure d'apparition est atteinte.
+    var visibleSlots = slots.stream()
+        .filter(slot -> time >= slot.activationTime())
+        .toList();
+
+    var n = visibleSlots.size();
+
+    if (n == 0) {
+        return;
+    }
+
+    var cols = (int) Math.ceil(Math.sqrt(n));
+    var rows = (int) Math.ceil((double) n / cols);
+
+    var areaWidth = width - 2 * MARGIN - PADDING;
+    var areaHeight = height - HUD_HEIGHT - 2 * MARGIN - PADDING;
+
+    var cellWidth = areaWidth / cols;
+    var cellHeight = areaHeight / rows;
+
+    for (var i = 0; i < n; i++) {
         var col = i % cols;
         var row = i / cols;
-        var x = PADDING + MARGIN + col * cellWidth;
+
+        var x = MARGIN + col * cellWidth;
         var y = HUD_HEIGHT + MARGIN + row * cellHeight;
-        var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
-        drawSlot(graphics, slots.get(i), play, bounds);
-      }
+
+        var bounds = new Rectangle(
+            x, y,
+            cellWidth - PADDING,
+            cellHeight - PADDING
+        );
+
+        drawSlot(graphics, visibleSlots.get(i), play, bounds);
     }
-  }
+}
 
   /**
    * Dessine le temps entier écoulé depuis le début de la partie dans la zone
@@ -187,6 +207,7 @@ public final class GeneralView implements View {
 	    return switch (game) {
 	        case Balance b -> new Color(254, 188, 188);
 	        case Avoid a -> new Color(208, 213, 254);
+	        case Collect c -> new Color(195, 238, 185);
 	        default -> new Color(40, 42, 54);
 	    };
 	}
