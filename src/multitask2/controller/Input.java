@@ -1,5 +1,6 @@
 package multitask2.controller;
 
+import java.awt.Rectangle;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -26,7 +27,12 @@ public final class Input {
    * {@link #nextFrame()}.
    */
   private final Set<Key> keysPressed;
-
+  /** Contient les coordonées du dernier clic de souris et si le clic gauche est actif ou non. */
+  private int mouseX;
+  private int mouseY;
+  private boolean mouseClicked;
+  
+  
   /** Crée un état d'entrée sans aucune touche enfoncée. */
   public Input() {
     keysDown = new HashSet<Key>();
@@ -93,10 +99,37 @@ public final class Input {
   }
 
   /**
+   * Transmet les coordonées du clic.
+   *
+   * @param x coordonée x.
+   * @param y coordonée y.
+   * @return {@code true} si la touche a été nouvellement pressée pendant l'image
+   *         courante, {@code false} sinon
+   * @throws NullPointerException si {@code key} est {@code null}
+   */
+  public void mouseClick(int x, int y) {
+    mouseX = x;
+    mouseY = y;
+    mouseClicked = true;
+  }
+  
+  /**
+   * Vérifie si un clic de souris est acutellement enregistrée dans un rectangle donné.
+   * @param rectangle instance de Rectangle dans laquelle on doit vérifier si le clic a lieu.
+   * @return {@code true} si le clic a eu lieu dans le rectangle
+   *         courante, {@code false} sinon
+   */
+  public boolean isMouseClickedIn(Rectangle rectangle) {
+    Objects.requireNonNull(rectangle);
+    return mouseClicked && rectangle.contains(mouseX, mouseY);
+  }
+  
+  /**
    * Termine l'image courante en effaçant les appuis ponctuels. Les touches
    * toujours maintenues restent enregistrées dans {@code keysDown}.
    */
   public void nextFrame() {
     keysPressed.clear();
+    mouseClicked = false;
   }
 }

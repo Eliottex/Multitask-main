@@ -53,7 +53,7 @@ public final class Main {
    */
   private static void game(ApplicationContext context) {
     var view = new GeneralView(context);
-    var controller = new Controller(new StartMenu(playstore()), view, context);
+    var controller = new Controller(new StartMenu(playstore(),context.getScreenInfo().width(), context.getScreenInfo().height()), view, context);
     try {
     	controller.run();
     } finally {

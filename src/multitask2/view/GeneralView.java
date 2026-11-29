@@ -1,5 +1,6 @@
 package multitask2.view;
 import multitask2.model.Game;
+import multitask2.scene.StartMenuButtons;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -81,18 +82,53 @@ public final class GeneralView implements View {
     	}
     });
   }
-
+  
+  /**
+   * Dessine un bouton.
+   *
+   * @param graphics surface graphique de l'image en cours
+   * @param button instance de Rectangle encadrant le bouton
+   * @param buttonType instance d'enum définissant de quel bouton il s'agit
+   * @param focusedButton instance d'enum définissant quel bouton est focus
+   * @param text un String avec le text du bouton
+   */
+  private void drawButton(Graphics2D graphics, Rectangle button,
+	      StartMenu.Button buttonType, StartMenu.Button focusedButton,
+	      String text) {
+	
+	if (buttonType == focusedButton) {
+	graphics.setColor(Color.YELLOW);
+	} else {
+	graphics.setColor(Color.WHITE);
+	}
+	
+	graphics.fillRoundRect(button.x, button.y, button.width, button.height, 15, 15);
+	
+	graphics.setColor(Color.BLACK);
+	centerText(graphics, text, button);
+	}
+  
   /**
    * Dessine le menu d'accueil.
    *
    * @param graphics surface graphique de l'image en cours
-   * @param s    StartMenu contenant l'état à dessiner
+   * @param startmenu    StartMenu contenant l'état à dessiner
    */
   private void drawStart(Graphics2D graphics, StartMenu startmenu) {
-	  graphics.setColor(Color.WHITE);  
-	  graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 32f));
-	  centerText(graphics, "appuyer sur p pour jouer : ", new Rectangle(0,0,width,height));
-  }
+    graphics.setColor(Color.WHITE);
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 32f));
+
+    centerText(graphics, "MULTITASK", new Rectangle(0, 0, width, height / 2));
+
+    var buttonPlay = StartMenuButtons.play(width, height);
+   
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 24f));
+    drawButton(graphics, StartMenuButtons.play(width, height),
+        StartMenu.Button.PLAY, startmenu.focusedButton(), "JOUER");
+
+    drawButton(graphics, StartMenuButtons.quit(width, height),
+        StartMenu.Button.QUIT, startmenu.focusedButton(), "QUITTER");
+}
 
   
   /**
@@ -196,7 +232,7 @@ public final class GeneralView implements View {
    private static void centerText(Graphics2D graphics, String text, Rectangle bounds) {
     var fm = graphics.getFontMetrics();
     var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
-    var y = bounds.y + bounds.height / 2;
+    var y = bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent();
     graphics.drawString(text, x, y);
   }
 

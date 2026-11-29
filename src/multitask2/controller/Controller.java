@@ -3,6 +3,7 @@ package multitask2.controller;
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.KeyboardEvent.Action;
+import com.github.forax.zen.PointerEvent;
 
 import multitask2.model.Model;
 import multitask2.view.View;
@@ -34,7 +35,7 @@ public final class Controller {
   private final ApplicationContext context;
   /** Indique si la boucle principale doit continuer. */
   private boolean running;
-
+  
   /**
    * Crée un contrôleur associé au modèle, à la vue et au contexte graphique
    * fournis.
@@ -93,6 +94,13 @@ public final class Controller {
       case null -> false;
       case KeyboardEvent ke -> {
         handleKey(ke);
+        yield true;
+      }
+      case PointerEvent pe -> {
+        if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+            var location = pe.location();
+            input.mouseClick(location.x(), location.y());
+        }
         yield true;
       }
       default -> true;
